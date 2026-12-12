@@ -232,17 +232,18 @@ void calibrateGroveBaseline() {
 void drawSummaryPage() {
   display.setTextColor(SSD1306_WHITE);
 
+  // Top-left label & bar + top-right large percentage
   display.setTextSize(1);
-  display.setCursor(0, 2);
-  display.print("MQ135 GAS");
+  display.setCursor(0, 1);
+  display.print("GAS LEVEL");
 
   constexpr int16_t barX = 0;
-  constexpr int16_t barY = 14;
+  constexpr int16_t barY = 12;
   constexpr int16_t barW = 68;
   constexpr int16_t barH = 11;
   display.drawRect(barX, barY, barW, barH, SSD1306_WHITE);
 
-  float gNorm = clamp01(latestGasPct / 100.0f);
+  float gNorm = clamp01(latestGrovePct / 100.0f);
   int16_t fillW = (int16_t)roundf(gNorm * (barW - 4));
   if (gNorm > 0.001f && fillW < 1) fillW = 1;
   if (fillW > 0) {
@@ -251,26 +252,26 @@ void drawSummaryPage() {
 
   display.setTextSize(3);
   display.setCursor(74, 2);
-  display.printf("%2.0f%%", latestGasPct);
+  display.printf("%2.0f%%", latestGrovePct);
 
-  display.setTextSize(1);
-  display.setCursor(0, 31);
-  display.printf("T:%.1fC H:%.0f%%", latestTempC, latestHumPct);
+  // Larger temperature & humidity readings (size 2 fits cleanly across 128px width)
+  display.setTextSize(2);
+  display.setCursor(0, 28);
+  display.printf("T:%.0fC", latestTempC);
+  display.setCursor(68, 28);
+  display.printf("H:%.0f%%", latestHumPct);
 
-  display.setCursor(0, 41);
-  display.printf("MP503:%d (%s)", latestGroveRaw, latestGroveStatus);
-
-  // Status reflects only the MP503 sensor state
+  // Status reflects only the MP503 sensor state, shown alone on the bottom line in big font
   const char* statusStr = "SAFE";
   if (strcmp(latestGroveStatus, "FORCE") == 0 || strcmp(latestGroveStatus, "HIGH_POL") == 0) {
     statusStr = "HIGH";
   } else if (strcmp(latestGroveStatus, "LOW_POL") == 0) {
-    statusStr = "ELEVATED";
+    statusStr = "FAIR";
   }
 
-  display.setTextSize(1);
-  display.setCursor(0, 54);
-  display.printf("STATUS: %s", statusStr);
+  display.setTextSize(2);
+  display.setCursor(0, 47);
+  display.print(statusStr);
 }
 
 void drawSegmentedGraph(ViewMode mode) {
